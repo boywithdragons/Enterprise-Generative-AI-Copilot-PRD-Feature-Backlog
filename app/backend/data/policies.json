@@ -1,0 +1,90 @@
+{
+  "source": "Synthetic policy corpus created for the P-01 demo. No real customer data.",
+  "policies": [
+    {
+      "id": "GOLD-HLT-V3",
+      "title": "Gold Health Plan Policy v3",
+      "last_updated": "2026-11-02",
+      "chunks": [
+        {
+          "section": "4.2",
+          "page": 14,
+          "text": "Pre-existing conditions are excluded from coverage for the first 36 months from the policy commencement date. A condition is pre-existing if it was diagnosed, treated, or medically advised before commencement. Claims arising from a pre-existing condition during this exclusion period will be declined, and the exclusion applies to both cashless and reimbursement claims."
+        },
+        {
+          "section": "5.1",
+          "page": 18,
+          "text": "A waiting period of 30 days applies to all hospitalisation claims other than accidents. Maternity and newborn care benefits are covered after a continuous waiting period of 24 months from the commencement date. The waiting period does not apply to emergency accident admissions."
+        },
+        {
+          "section": "6.3",
+          "page": 21,
+          "text": "Cashless treatment is available only at network hospitals listed in the current Network Hospital Guide. The insured must present the policy number and a valid photo identity proof at admission. Claims at non-network hospitals are settled by reimbursement, subject to submission of original bills within 30 days of discharge."
+        },
+        {
+          "section": "2.4",
+          "page": 7,
+          "text": "A grace period of 30 days is available for renewal of a lapsed health policy. Coverage remains continuous if the renewal premium is paid within this grace period. Claims arising during the grace period are admissible, but the claim amount will be reduced by the unpaid premium. Beyond 30 days, the policy lapses and a fresh underwriting process is required."
+        }
+      ]
+    },
+    {
+      "id": "MOTOR-V2",
+      "title": "Motor Insurance Policy v2",
+      "last_updated": "2026-09-15",
+      "chunks": [
+        {
+          "section": "3.1",
+          "page": 9,
+          "text": "A deductible of INR 5,000 applies to each own-damage claim for a private motor car. The deductible is reduced to INR 2,000 if the vehicle is repaired at an authorised network garage. Third-party liability claims are not subject to any deductible."
+        },
+        {
+          "section": "7.2",
+          "page": 25,
+          "text": "A motor claim must be intimated within 7 days of the incident. Required documents include the completed claim form, registration certificate, driving licence, police FIR for theft or third-party injury, and repair estimate. Delay beyond 7 days must be explained in writing and may affect claim assessment."
+        }
+      ]
+    },
+    {
+      "id": "BILL-HB1",
+      "title": "Billing & Payments Handbook",
+      "last_updated": "2026-10-20",
+      "chunks": [
+        {
+          "section": "8.1",
+          "page": 12,
+          "text": "If a renewal payment fails, the system retries the registered payment method twice at 24-hour intervals. The policy enters a 30-day grace period after the due date. Customers should update payment details through the support console before the grace period ends to avoid lapse of coverage."
+        },
+        {
+          "section": "8.2",
+          "page": 13,
+          "text": "Approved refunds are processed to the original payment method within 7 to 10 business days. Refunds for cancelled policies are net of the earned premium for the period under risk. A refund reference number is generated in the support console and can be shared with the customer."
+        }
+      ]
+    },
+    {
+      "id": "CLAIMS-PROC",
+      "title": "Claims Handling Procedure",
+      "last_updated": "2026-08-01",
+      "chunks": [
+        {
+          "section": "1.5",
+          "page": 4,
+          "text": "The first response to any claim intimation must be sent within 48 hours. The response must acknowledge receipt, list any pending documents, and state the expected assessment timeline. Complex claims may be escalated to a senior reviewer but still require an acknowledgement within the same period."
+        }
+      ]
+    },
+    {
+      "id": "NET-HOSP-GUIDE",
+      "title": "Network Hospital Guide",
+      "last_updated": "2026-10-30",
+      "chunks": [
+        {
+          "section": "2.1",
+          "page": 8,
+          "text": "Cashless claims are settled directly with empanelled network hospitals. The insured must be admitted to a network hospital in the current directory and must share the policy number at the time of admission. Pre-authorisation is required for planned hospitalisation and is valid for 72 hours."
+        }
+      ]
+    }
+  ]
+}

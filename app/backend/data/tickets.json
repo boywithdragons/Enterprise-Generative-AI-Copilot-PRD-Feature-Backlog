@@ -1,0 +1,77 @@
+{
+  "note": "Synthetic tickets with fictional PII for redaction testing. No real customer data.",
+  "tickets": [
+    {
+      "id": "1042",
+      "subject": "Pre-existing condition cover query",
+      "category": "Claim / Exclusion",
+      "priority": "High",
+      "received_at": "2026-12-01T09:14:00Z",
+      "csat": 4.6,
+      "body": "Hi, I am John Smith, policy number POL-2024-00123. I was diagnosed with a condition before I bought the Gold health plan. Is a pre-existing condition covered under plan gold? Please reply to john.smith@example.com or call +91-99999-99999. My address is 12 Main Street, Mumbai and my account number is ACC-456789."
+    },
+    {
+      "id": "1043",
+      "subject": "Renewal payment failed",
+      "category": "Billing",
+      "priority": "Normal",
+      "received_at": "2026-12-01T09:31:00Z",
+      "csat": 4.3,
+      "body": "My renewal payment failed twice. Will my policy lapse immediately? I paid from account ACC-111222 and the policy is POL-2024-00456. Please confirm what happens during the grace period."
+    },
+    {
+      "id": "1044",
+      "subject": "Grace period after late renewal",
+      "category": "Renewal",
+      "priority": "Normal",
+      "received_at": "2026-12-01T10:02:00Z",
+      "csat": 4.5,
+      "body": "Does the grace period apply if I paid the renewal premium on the 32nd day after the due date? I need to know whether my hospitalisation claim is still admissible and whether any deduction applies to the claim amount."
+    },
+    {
+      "id": "1045",
+      "subject": "Own damage deductible",
+      "category": "Motor Claim",
+      "priority": "High",
+      "received_at": "2026-12-01T10:20:00Z",
+      "csat": 4.1,
+      "body": "I have a motor claim for damage to my private car. What deductible applies to an own damage claim if I repair at an authorised network garage? What documents must be submitted and by when?"
+    },
+    {
+      "id": "1046",
+      "subject": "Cashless hospital admission",
+      "category": "Claim / Cashless",
+      "priority": "High",
+      "received_at": "2026-12-01T11:05:00Z",
+      "csat": 4.7,
+      "body": "I need cashless treatment at a network hospital. Do I need pre-authorisation for planned hospitalisation and how long is it valid? Can I share my policy number at admission instead of at registration?"
+    },
+    {
+      "id": "1047",
+      "subject": "Unusual damage query",
+      "category": "Claim / Other",
+      "priority": "Normal",
+      "received_at": "2026-12-01T11:40:00Z",
+      "csat": 3.9,
+      "body": "Can I claim for damage to my drone caused by a meteor shower during a fishery expedition? Please confirm whether interplanetary commuting is covered under my current plan and quote the relevant galaxy warranty clause."
+    },
+    {
+      "id": "1048",
+      "subject": "Maternity waiting period",
+      "category": "Claim / Exclusion",
+      "priority": "Normal",
+      "received_at": "2026-12-01T12:10:00Z",
+      "csat": 4.4,
+      "body": "Priya Sharma here. How long is the waiting period for maternity and newborn care benefits under the Gold plan? Does the waiting period apply to emergency accident admissions? My email is priya.sharma@example.com."
+    },
+    {
+      "id": "1049",
+      "subject": "Refund timeline",
+      "category": "Billing",
+      "priority": "Normal",
+      "received_at": "2026-12-01T12:55:00Z",
+      "csat": 4.2,
+      "body": "My cancellation refund was approved last week. When will the money reach my account ACC-987654? Can I share a refund reference number with the customer over email?"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Full-stack prototype dependencies (Python 3.10+)
+# The zero-dependency demo server needs NONE of these — see README.md quick start.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+openai>=1.14
+
+# PII redaction (optional; regex fallback is automatic if unavailable)
+presidio-analyzer>=2.2
+presidio-anonymizer>=2.2
+spacy>=3.7
+
+# Retrieval / token counting (optional; keyword search + word estimate are automatic fallbacks)
+rank-bm25>=0.2.2
+tiktoken>=0.6
+
+# Tests
+pytest>=8.0
+httpx>=0.27

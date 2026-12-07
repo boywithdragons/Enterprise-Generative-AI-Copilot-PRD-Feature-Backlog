@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Copilot — Agent Console (P-01 demo)</title>
+<style>
+  :root {
+    --navy:#1f3864; --navy2:#2f5285; --ink:#243247; --muted:#6b7a8f;
+    --line:#d6dee8; --surface:#f5f7fa; --white:#fff;
+    --green:#2e7d32; --greenbg:#e8f5e9; --amber:#9a6b0b; --amberbg:#fff4e5;
+    --red:#c0553d; --redbg:#fdeee9;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Inter,Arial,sans-serif; color:var(--ink); background:var(--surface); font-size:14px; }
+  button { font:inherit; cursor:pointer; }
+  .top { background:var(--navy); color:#fff; padding:0 22px; display:flex; align-items:center; gap:26px; height:58px; box-shadow:0 2px 8px #12234222; }
+  .brand { font-weight:700; font-size:16px; letter-spacing:.2px; }
+  .brand span { color:#9fc0ea; font-weight:400; }
+  .tabs { display:flex; height:100%; }
+  .tab { background:none; border:0; color:#c8d8ee; padding:0 18px; font-weight:600; border-bottom:3px solid transparent; }
+  .tab.active { color:#fff; border-bottom-color:#7fb0e8; }
+  .status { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12px; color:#c8d8ee; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#67d38b; box-shadow:0 0 0 3px #67d38b33; }
+  .wrap { max-width:1600px; margin:0 auto; padding:18px 22px 40px; }
+  .console { display:grid; grid-template-columns:270px minmax(320px,1fr) 410px; gap:16px; align-items:start; }
+  .card { background:var(--white); border:1px solid var(--line); border-radius:10px; box-shadow:0 1px 3px #1f38640d; overflow:hidden; }
+  .card h3 { margin:0; padding:13px 16px; font-size:12px; letter-spacing:.8px; text-transform:uppercase; color:var(--navy); background:#eef3f9; border-bottom:1px solid var(--line); }
+  .pad { padding:16px; }
+  .ticket { padding:12px 16px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .ticket:hover { background:#f7faff; }
+  .ticket.active { background:#eaf2fd; box-shadow:inset 3px 0 0 var(--navy2); }
+  .ticket b { display:block; font-size:13px; }
+  .ticket small { color:var(--muted); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+  .pill.high { background:var(--redbg); color:var(--red); }
+  .pill.normal { background:#eef1f5; color:var(--muted); }
+  .meta { display:flex; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .meta span { background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  .ticket-text { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:14px; line-height:1.6; white-space:pre-wrap; }
+  .notice { margin-top:12px; padding:10px 12px; border-radius:8px; background:#eef7ef; color:#2e6b39; font-size:12px; border:1px solid #cfe6d3; }
+  .skeleton { padding:20px; color:var(--muted); }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #c9d6e6; border-top-color:var(--navy2); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .badge { display:inline-block; padding:5px 11px; border-radius:14px; font-weight:700; font-size:12px; }
+  .badge.high { background:var(--greenbg); color:var(--green); }
+  .badge.medium { background:var(--amberbg); color:var(--amber); }
+  .badge.low { background:var(--redbg); color:var(--red); }
+  .draft { background:#fbfcfe; border:1px solid var(--line); border-radius:8px; padding:14px; line-height:1.6; white-space:pre-wrap; max-height:230px; overflow:auto; }
+  .source { margin-top:12px; padding:11px 12px; background:#f3f6fb; border-left:3px solid var(--navy2); border-radius:0 6px 6px 0; font-size:12px; }
+  .source a { color:var(--navy2); font-weight:600; text-decoration:none; }
+  .actions { display:flex; gap:8px; margin-top:16px; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:7px; padding:9px 12px; font-weight:600; color:var(--ink); }
+  .btn.approve { background:var(--green); color:#fff; border-color:var(--green); }
+  .btn.reject { color:var(--red); border-color:#e6b4a8; }
+  .btn:hover { filter:brightness(.97); }
+  .editor { margin-top:14px; }
+  textarea, select { width:100%; border:1px solid var(--line); border-radius:7px; padding:10px; font:inherit; background:#fff; color:var(--ink); }
+  .editor .row { display:flex; gap:8px; margin-top:8px; }
+  .fallback { background:var(--amberbg); border:1px solid #e8c98a; border-radius:8px; padding:16px; }
+  .fallback h4 { margin:0 0 8px; color:#8a610c; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .chip { background:#fff; border:1px solid #e0c588; border-radius:12px; padding:3px 9px; font-size:12px; }
+  .fine { color:var(--muted); font-size:11px; margin-top:10px; line-height:1.5; }
+  .toast { position:fixed; right:24px; bottom:24px; background:var(--navy); color:#fff; padding:13px 18px; border-radius:8px; box-shadow:0 8px 24px #12234244; opacity:0; transform:translateY(12px); transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .metric { background:#fff; border:1px solid var(--line); border-radius:10px; padding:15px; }
+  .metric label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+  .metric strong { display:block; font-size:26px; color:var(--navy); margin:6px 0 3px; }
+  .metric small { color:var(--muted); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .bar { height:9px; background:#dce5ef; border-radius:5px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--navy2); }
+  .ok { color:var(--green); font-weight:700; } .bad { color:var(--red); font-weight:700; }
+  @media (max-width:1150px) { .console { grid-template-columns:1fr; } .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">AI Copilot <span>· P-01 prototype</span></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="console">Agent Console</button>
+    <button class="tab" data-tab="dashboard">Team Lead Dashboard</button>
+  </div>
+  <div class="status"><i class="dot"></i><span id="mode">loading…</span></div>
+</div>
+
+<div class="wrap">
+  <section id="view-console" class="console">
+    <div class="card">
+      <h3>Ticket queue</h3>
+      <div id="ticketList"><div class="skeleton"><span class="spinner"></span>Loading tickets…</div></div>
+    </div>
+    <div class="card">
+      <h3 id="ticketTitle">Ticket</h3>
+      <div class="pad" id="ticketBody"><div class="skeleton">Select a ticket.</div></div>
+    </div>
+    <div class="card">
+      <h3>AI suggestion · human approval required</h3>
+      <div class="pad" id="suggestion"><div class="skeleton"><span class="spinner"></span>Generating grounded draft…</div></div>
+    </div>
+  </section>
+
+  <section id="view-dashboard" hidden>
+    <div class="metrics" id="metrics"></div>
+    <div class="two">
+      <div class="card"><h3>Override rate by category</h3><div class="pad" id="byCategory"></div></div>
+      <div class="card"><h3>Guardrails (do not cross)</h3><div class="pad" id="guardrails"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Recent audit events</h3><div class="pad" id="auditEvents"></div></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = { tickets: [], selected: null, ticket: null, suggestion: null, tab: 'console' };
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+async function init() {
+  try {
+    const health = await api('/api/health');
+    $('mode').textContent = `${health.llm_mode} LLM · ${health.pii_engine.split(' ')[0]} · threshold ${health.confidence_threshold}`;
+  } catch (e) { $('mode').textContent = 'API offline — start the demo server'; }
+  try {
+    state.tickets = await api('/api/tickets');
+    renderTickets();
+    await selectTicket(state.tickets[0].id);
+  } catch (e) { $('ticketList').innerHTML = `<div class="pad">Could not load tickets: ${esc(e.message)}</div>`; }
+}
+
+function renderTickets() {
+  $('ticketList').innerHTML = state.tickets.map(t => `
+    <div class="ticket ${t.id === state.selected ? 'active' : ''}" data-id="${esc(t.id)}">
+      <b>#${esc(t.id)} · ${esc(t.subject)}</b>
+      <small>${esc(t.category)} · <span class="pill ${t.priority.toLowerCase()}">${esc(t.priority)}</span></small>
+    </div>`).join('');
+  document.querySelectorAll('.ticket').forEach(el =>
+    el.addEventListener('click', () => selectTicket(el.dataset.id)));
+}
+
+async function selectTicket(id) {
+  state.selected = id;
+  renderTickets();
+  $('ticketTitle').textContent = `Ticket #${id}`;
+  $('ticketBody').innerHTML = '<div class="skeleton"><span class="spinner"></span>Opening ticket…</div>';
+  $('suggestion').innerHTML = '<div class="skeleton"><span class="spinner"></span>Generating grounded draft…</div>';
+  try {
+    state.ticket = await api(`/api/tickets/${encodeURIComponent(id)}`);
+    $('ticketBody').innerHTML = `
+      <div class="meta"><span>${esc(state.ticket.category)}</span><span>Priority: ${esc(state.ticket.priority)}</span>
+      <span>Received: ${esc(state.ticket.received_at.slice(0,16).replace('T',' '))}</span><span>Status: ${esc(state.ticket.status)}</span></div>
+      <div class="ticket-text">${esc(state.ticket.body)}</div>
+      <div class="notice">PII redaction runs before the LLM call. The draft is grounded in retrieved policy excerpts; nothing is sent without your approval.</div>`;
+    await loadSuggestion(id);
+  } catch (e) { $('ticketBody').innerHTML = `<div class="pad">${esc(e.message)}</div>`; }
+}
+
+async function loadSuggestion(id) {
+  try {
+    state.suggestion = await api('/api/suggestions', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ticket_id:id})
+    });
+    renderSuggestion();
+  } catch (e) { $('suggestion').innerHTML = `<div class="fallback">AI suggestion unavailable: ${esc(e.message)}</div>`; }
+}
+
+function renderSuggestion() {
+  const s = state.suggestion;
+  if (!s) return;
+  const foot = `<div class="fine">${esc(s.model)} · ${s.latency_ms} ms · ${s.prompt_tokens} in / ${s.completion_tokens} out tokens · ${s.pii_entities} PII entities removed (${esc(s.redaction_engine)})</div>`;
+  if (!s.available) {
+    $('suggestion').innerHTML = `
+      <div class="fallback">
+        <h4>⚠ ${s.reason === 'confidence_below_threshold' ? 'Confidence too low for an AI suggestion' : 'AI suggestion unavailable'}</h4>
+        <div>Manual response required. Confidence ${s.confidence.toFixed(2)} (threshold 0.70). Ticket moved to the Manual Review queue.</div>
+        <div class="chips">${(s.keywords||[]).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div>
+        <div class="fine">${foot}</div>
+      </div>`;
+    return;
+  }
+  $('suggestion').innerHTML = `
+    <span class="badge ${s.tier}">${s.tier.toUpperCase()} CONFIDENCE · ${s.confidence.toFixed(2)}</span>
+    <div class="draft" style="margin-top:12px">${esc(s.draft_response)}</div>
+    <div class="source"><b>Source citation</b><br>${esc(s.source?.title)} · section ${esc(s.source?.section)} · page ${esc(s.source?.page)}<br>Last updated: ${esc(s.source?.last_updated)}
+    <br><a href="#" id="verify">Verify source ↗</a></div>
+    <div class="actions">
+      <button class="btn approve" data-act="approve">✅ Approve</button>
+      <button class="btn" data-act="edit">✏️ Edit then send</button>
+      <button class="btn reject" data-act="reject">❌ Reject</button>
+    </div>
+    <div class="editor" id="editor"></div>
+    ${foot}`;
+  $('verify').addEventListener('click', e => { e.preventDefault(); toast('Demo: source document opens in the real support console'); });
+  document.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => beginAction(btn.dataset.act)));
+}
+
+function beginAction(action) {
+  const s = state.suggestion;
+  const editor = $('editor');
+  if (action === 'approve') { submit({action:'approve'}); return; }
+  if (action === 'edit') {
+    editor.innerHTML = `<textarea id="edited" rows="7">${esc(s.draft_response)}</textarea>
+      <div class="row"><button class="btn approve" id="saveEdit">Save &amp; send</button><button class="btn" id="cancel">Cancel</button></div>`;
+    $('saveEdit').addEventListener('click', () => submit({action:'edit', edited_response:$('edited').value}));
+  } else {
+    editor.innerHTML = `<select id="reason">
+        <option value="wrong_clause">Wrong clause</option><option value="poor_tone">Poor tone</option>
+        <option value="hallucination">Hallucination</option><option value="other">Other</option></select>
+      <div class="row"><button class="btn reject" id="confirmReject">Confirm rejection</button><button class="btn" id="cancel">Cancel</button></div>`;
+    $('confirmReject').addEventListener('click', () => submit({action:'reject', rejection_reason:$('reason').value}));
+  }
+  $('cancel').addEventListener('click', () => { editor.innerHTML=''; });
+}
+
+async function submit(extra) {
+  try {
+    const result = await api('/api/actions', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ticket_id:state.selected, agent_id:'A-17', ...extra})
+    });
+    toast(`${extra.action.toUpperCase()} logged to audit · ${result.status}`);
+    state.ticket.status = result.status;
+    $('ticketBody').innerHTML = $('ticketBody').innerHTML.replace(/Status: [^<]+/, `Status: ${result.status}`);
+    $('editor').innerHTML = '';
+  } catch (e) { toast(`Action failed: ${e.message}`); }
+}
+
+async function loadDashboard() {
+  try {
+    const d = await api('/api/dashboard');
+    const cards = [
+      ['AI assist rate', (d.ai_assist_rate*100).toFixed(1)+'%', 'target ≥ 60%'],
+      ['Override rate', (d.override_rate*100).toFixed(1)+'%', 'target ≤ 25%'],
+      ['Avg confidence', d.avg_confidence.toFixed(2), 'High ≥ 0.85'],
+      ['Fallback rate', (d.fallback_rate*100).toFixed(1)+'%', 'target ≤ 15%'],
+      ['Cost / resolution', '$'+d.cost_per_resolution.toFixed(5), 'target ≤ $0.08'],
+      ['CSAT', d.avg_csat.toFixed(2)+' / 5', 'target ≥ 4.3'],
+      ['First-response time', d.mean_first_response_hours+' h', `−${(d.response_time_reduction*100).toFixed(1)}% vs assumed 48 h`],
+      ['Latency P95', d.latency_p95_ms+' ms', 'target ≤ 1800 ms'],
+    ];
+    $('metrics').innerHTML = cards.map(([l,v,n]) => `<div class="metric"><label>${l}</label><strong>${v}</strong><small>${n}</small></div>`).join('');
+    const cats = Object.entries(d.override_by_category || {});
+    $('byCategory').innerHTML = cats.length ? cats.map(([k,v]) => `
+      <div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><b>${(v*100).toFixed(0)}%</b></div>
+      <div class="bar"><i style="width:${Math.min(100,v*100*3)}%"></i></div></div>`).join('') : '<div class="fine">No actions yet.</div>';
+    $('guardrails').innerHTML = `<table><tr><th>Guardrail</th><th>Value</th><th>Threshold</th></tr>${d.guardrails.map(g => `
+      <tr><td>${esc(g.name)}</td><td class="${g.ok?'ok':'bad'}">${esc(g.value)} ${g.ok?'✓':'✗'}</td><td>${esc(g.threshold)}</td></tr>`).join('')}</table>
+      <div class="fine">${esc(d.window)}</div>`;
+    $('auditEvents').innerHTML = `<table><tr><th>Time</th><th>Ticket</th><th>Event</th><th>Action</th><th>Reason</th><th>Agent</th></tr>${d.recent_events.map(e => `
+      <tr><td>${esc(e.timestamp.slice(11,19))}</td><td>#${esc(e.ticket_id)}</td><td>${esc(e.event_type)}</td>
+      <td>${esc(e.action||'—')}</td><td>${esc(e.reason||'—')}</td><td>${esc(e.agent_id||'—')}</td></tr>`).join('')}</table>`;
+  } catch (e) { $('metrics').innerHTML = `<div class="card pad">Dashboard unavailable: ${esc(e.message)}</div>`; }
+}
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+  state.tab = tab.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+  $('view-console').hidden = state.tab !== 'console';
+  $('view-dashboard').hidden = state.tab !== 'dashboard';
+  if (state.tab === 'dashboard') loadDashboard();
+}));
+
+init();
+</script>
+</body>
+</html>

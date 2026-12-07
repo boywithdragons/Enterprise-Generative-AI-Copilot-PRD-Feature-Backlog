@@ -1,0 +1,13 @@
+Rank,Feature,Reach,Impact,Confidence,Effort (person-weeks),RICE Score,Priority,Notes
+1,Human approval gate,10,3,1.0,1,30.0,P0 — MVP,"Highest score: lowest effort and 100% confidence. Safety prerequisite — nothing ships without it."
+2,Confidence score display,10,3,0.9,1,27.0,P0 — MVP,"Tier thresholds High >=0.85 / Medium 0.70-0.84 / Low <0.70; calibration tracked by override rate per tier."
+3,Source citation display,10,3,0.9,1,27.0,P0 — MVP,"Title + section/page + last-updated date; 'Verify source' link. Trust and compliance requirement."
+4,Fallback to manual queue,10,3,0.9,1,27.0,P0 — MVP,"Triggers at confidence <0.70 or latency >2.0s; pre-filled keyword search; Team Lead alert >20% / 24h."
+5,PII redaction middleware,10,3,0.9,1.5,20.0,P0 — MVP,"Presidio + custom insurance recognisers for policy and account numbers; hard gate before external API call. DATA CHECK: PRD states 20.0; formula yields 18.0 with Effort 1.5 — flagged for PM correction, PRD value retained as source of truth."
+6,Audit log,10,3,1.0,2,15.0,P0 — MVP,"Append-only structured JSON; 7-year retention (confirm with Legal); agent actions + edit diffs + timestamps."
+7,AI suggestion panel,10,3,0.9,2,13.5,P0 — MVP,"Core value loop in the existing console; P95 <=1.8s; loading/ready/acted/sent states."
+8,Team Lead dashboard,7,3,0.8,3,5.6,P1 — MVP,"Assist/override/fallback rate, avg confidence, CSAT by type, cost per resolution; daily batch refresh."
+9,Rejection reason tagging,10,2,0.8,1,16.0,P1 — Stretch,"Wrong clause / poor tone / hallucination. Unlocks improvement signals once override rate stabilises."
+10,Email digest for Team Lead,4,2,0.7,1,5.6,P2 — Stretch,"Daily AI quality summary; trigger = pilot feedback indicates push over pull."
+11,Confidence threshold tuning UI,4,3,0.7,2,4.2,P2 — Stretch,"Team Lead calibrates threshold once override-rate data is available."
+12,Auto-close (no human review),10,5,0.3,4,3.75,P3 — Deferred,"High impact but low confidence: regulatory risk unproven. Re-evaluate after 90 days of pilot data."

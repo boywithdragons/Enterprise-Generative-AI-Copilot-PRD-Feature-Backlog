@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Copilot — Agent Console (P-01 demo)</title>
+<style>
+  :root {
+    --navy:#1f3864; --navy2:#2f5285; --ink:#243247; --muted:#6b7a8f;
+    --line:#d6dee8; --surface:#f5f7fa; --white:#fff;
+    --green:#2e7d32; --greenbg:#e8f5e9; --amber:#9a6b0b; --amberbg:#fff4e5;
+    --red:#c0553d; --redbg:#fdeee9;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Inter,Arial,sans-serif; color:var(--ink); background:var(--surface); font-size:14px; }
+  button { font:inherit; cursor:pointer; }
+  .top { background:var(--navy); color:#fff; padding:0 22px; display:flex; align-items:center; gap:26px; height:58px; box-shadow:0 2px 8px #12234222; }
+  .brand { font-weight:700; font-size:16px; letter-spacing:.2px; }
+  .brand span { color:#9fc0ea; font-weight:400; }
+  .tabs { display:flex; height:100%; }
+  .tab { background:none; border:0; color:#c8d8ee; padding:0 18px; font-weight:600; border-bottom:3px solid transparent; }
+  .tab.active { color:#fff; border-bottom-color:#7fb0e8; }
+  .status { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12px; color:#c8d8ee; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#67d38b; box-shadow:0 0 0 3px #67d38b33; }
+  .wrap { max-width:1600px; margin:0 auto; padding:18px 22px 40px; }
+  .console { display:grid; grid-template-columns:270px minmax(320px,1fr) 410px; gap:16px; align-items:start; }
+  .card { background:var(--white); border:1px solid var(--line); border-radius:10px; box-shadow:0 1px 3px #1f38640d; overflow:hidden; }
+  .card h3 { margin:0; padding:13px 16px; font-size:12px; letter-spacing:.8px; text-transform:uppercase; color:var(--navy); background:#eef3f9; border-bottom:1px solid var(--line); }
+  .pad { padding:16px; }
+  .ticket { padding:12px 16px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .ticket:hover { background:#f7faff; }
+  .ticket.active { background:#eaf2fd; box-shadow:inset 3px 0 0 var(--navy2); }
+  .ticket b { display:block; font-size:13px; }
+  .ticket small { color:var(--muted); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+  .pill.high { background:var(--redbg); color:var(--red); }
+  .pill.normal { background:#eef1f5; color:var(--muted); }
+  .meta { display:flex; gap:8px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .meta span { background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  .ticket-text { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:14px; line-height:1.6; white-space:pre-wrap; }
+  .notice { margin-top:12px; padding:10px 12px; border-radius:8px; background:#eef7ef; color:#2e6b39; font-size:12px; border:1px solid #cfe6d3; }
+  .skeleton { padding:20px; color:var(--muted); }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #c9d6e6; border-top-color:var(--navy2); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .badge { display:inline-block; padding:5px 11px; border-radius:14px; font-weight:700; font-size:12px; }
+  .badge.high { background:var(--greenbg); color:var(--green); }
+  .badge.medium { background:var(--amberbg); color:var(--amber); }
+  .badge.low { background:var(--redbg); color:var(--red); }
+  .draft { background:#fbfcfe; border:1px solid var(--line); border-radius:8px; padding:14px; line-height:1.6; white-space:pre-wrap; max-height:230px; overflow:auto; }
+  .source { margin-top:12px; padding:11px 12px; background:#f3f6fb; border-left:3px solid var(--navy2); border-radius:0 6px 6px 0; font-size:12px; }
+  .source a { color:var(--navy2); font-weight:600; text-decoration:none; }
+  .actions { display:flex; gap:8px; margin-top:16px; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:7px; padding:9px 12px; font-weight:600; color:var(--ink); }
+  .btn.approve { background:var(--green); color:#fff; border-color:var(--green); }
+  .btn.reject { color:var(--red); border-color:#e6b4a8; }
+  .btn:hover { filter:brightness(.97); }
+  .editor { margin-top:14px; }
+  textarea, select { width:100%; border:1px solid var(--line); border-radius:7px; padding:10px; font:inherit; background:#fff; color:var(--ink); }
+  .editor .row { display:flex; gap:8px; margin-top:8px; }
+  .fallback { background:var(--amberbg); border:1px solid #e8c98a; border-radius:8px; padding:16px; }
+  .fallback h4 { margin:0 0 8px; color:#8a610c; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .chip { background:#fff; border:1px solid #e0c588; border-radius:12px; padding:3px 9px; font-size:12px; }
+  .fine { color:var(--muted); font-size:11px; margin-top:10px; line-height:1.5; }
+  .toast { position:fixed; right:24px; bottom:24px; background:var(--navy); color:#fff; padding:13px 18px; border-radius:8px; box-shadow:0 8px 24px #12234244; opacity:0; transform:translateY(12px); transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; }
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .metric { background:#fff; border:1px solid var(--line); border-radius:10px; padding:15px; }
+  .metric label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+  .metric strong { display:block; font-size:26px; color:var(--navy); margin:6px 0 3px; }
+  .metric small { color:var(--muted); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  .bar { height:9px; background:#dce5ef; border-radius:5px; overflow:hidden; min-width:80px; }
+  .bar i { display:block; height:100%; background:var(--navy2); }
+  .ok { color:var(--green); font-weight:700; } .bad { color:var(--red); font-weight:700; }
+  @media (max-width:1150px) { .console { grid-template-columns:1fr; } .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">AI Copilot <span>· P-01 prototype</span></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="console">Agent Console</button>
+    <button class="tab" data-tab="dashboard">Team Lead Dashboard</button>
+  </div>
+  <div class="status"><i class="dot"></i><span id="mode">loading…</span></div>
+</div>
+
+<div class="wrap">
+  <section id="view-console" class="console">
+    <div class="card">
+      <h3>Ticket queue</h3>
+      <div id="ticketList"><div class="skeleton"><span class="spinner"></span>Loading tickets…</div></div>
+    </div>
+    <div class="card">
+      <h3 id="ticketTitle">Ticket</h3>
+      <div class="pad" id="ticketBody"><div class="skeleton">Select a ticket.</div></div>
+    </div>
+    <div class="card">
+      <h3>AI suggestion · human approval required</h3>
+      <div class="pad" id="suggestion"><div class="skeleton"><span class="spinner"></span>Generating grounded draft…</div></div>
+    </div>
+  </section>
+
+  <section id="view-dashboard" hidden>
+    <div class="metrics" id="metrics"></div>
+    <div class="two">
+      <div class="card"><h3>Override rate by category</h3><div class="pad" id="byCategory"></div></div>
+      <div class="card"><h3>Guardrails (do not cross)</h3><div class="pad" id="guardrails"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Recent audit events</h3><div class="pad" id="auditEvents"></div></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = { tickets: [], selected: null, ticket: null, suggestion: null, tab: 'console' };
+
+
+const DEMO_DATA = {"audit": [{"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 130, "confidence": 0.73, "csat": null, "edit_diff": null, "event_id": "c4bab73d0a7a4e2ea20d838fb9679e75", "event_type": "suggestion_generated", "final_response": null, "id": 1, "latency_ms": 980.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 6, "prompt_tokens": 620, "rejection_reason": null, "response_hours": null, "source_page": "14", "source_section": "4.2", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1042", "timestamp": "2026-12-01T05:49:45.033172Z"}, {"action": "approve", "agent_id": "A-10", "category": "Claim / Exclusion", "completion_tokens": 130, "confidence": 0.73, "csat": 4.6, "edit_diff": null, "event_id": "f29873e4742c48c19262a68e3943e0ce", "event_type": "agent_action", "final_response": "SENT", "id": 2, "latency_ms": 980.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 6, "prompt_tokens": 620, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "4.2", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "1042", "timestamp": "2026-12-01T05:49:45.043426Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 147, "confidence": 0.83, "csat": null, "edit_diff": null, "event_id": "01f904a89a134bcdaf7b523856064d08", "event_type": "suggestion_generated", "final_response": null, "id": 3, "latency_ms": 1017.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 2, "prompt_tokens": 673, "rejection_reason": null, "response_hours": null, "source_page": "12", "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1043", "timestamp": "2026-12-01T05:49:45.060598Z"}, {"action": "edit", "agent_id": "A-11", "category": "Billing", "completion_tokens": 147, "confidence": 0.83, "csat": 4.3, "edit_diff": "Drafted paragraph 2 reworded for tone", "event_id": "a5a8c4bb6be046539d29a983d4e8e7da", "event_type": "agent_action", "final_response": "SENT", "id": 4, "latency_ms": 1017.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 2, "prompt_tokens": 673, "rejection_reason": null, "response_hours": 31.2, "source_page": null, "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": null, "ticket_id": "1043", "timestamp": "2026-12-01T05:49:45.070421Z"}, {"action": null, "agent_id": null, "category": "Renewal", "completion_tokens": 164, "confidence": 0.73, "csat": null, "edit_diff": null, "event_id": "554b35c070094c67bf5dba9f18f24ac3", "event_type": "suggestion_generated", "final_response": null, "id": 5, "latency_ms": 1054.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 726, "rejection_reason": null, "response_hours": null, "source_page": "12", "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1044", "timestamp": "2026-12-01T05:49:45.078850Z"}, {"action": "approve", "agent_id": "A-12", "category": "Renewal", "completion_tokens": 164, "confidence": 0.73, "csat": 4.5, "edit_diff": null, "event_id": "0dede3a3d9584b1e87b559064200bf30", "event_type": "agent_action", "final_response": "SENT", "id": 6, "latency_ms": 1054.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 726, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": null, "ticket_id": "1044", "timestamp": "2026-12-01T05:49:45.089646Z"}, {"action": null, "agent_id": null, "category": "Motor Claim", "completion_tokens": 181, "confidence": 0.9, "csat": null, "edit_diff": null, "event_id": "ab36965a354b4fc2830735a7e295fbce", "event_type": "suggestion_generated", "final_response": null, "id": 7, "latency_ms": 1091.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 779, "rejection_reason": null, "response_hours": null, "source_page": "9", "source_section": "3.1", "source_title": "Motor Insurance Policy v2", "source_updated": "2026-09-15", "ticket_id": "1045", "timestamp": "2026-12-01T05:49:45.098761Z"}, {"action": "reject", "agent_id": "A-13", "category": "Motor Claim", "completion_tokens": 181, "confidence": 0.9, "csat": 4.1, "edit_diff": null, "event_id": "afd56bbf8ed649e4ad6721df8a12ff72", "event_type": "agent_action", "final_response": "DISCARDED", "id": 8, "latency_ms": 1091.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 779, "rejection_reason": "wrong_clause", "response_hours": 27.6, "source_page": null, "source_section": "3.1", "source_title": "Motor Insurance Policy v2", "source_updated": null, "ticket_id": "1045", "timestamp": "2026-12-01T05:49:45.108588Z"}, {"action": null, "agent_id": null, "category": "Claim / Cashless", "completion_tokens": 198, "confidence": 0.91, "csat": null, "edit_diff": null, "event_id": "d469830d661a4c85b42e9f8ec528c90c", "event_type": "suggestion_generated", "final_response": null, "id": 9, "latency_ms": 1128.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 832, "rejection_reason": null, "response_hours": null, "source_page": "8", "source_section": "2.1", "source_title": "Network Hospital Guide", "source_updated": "2026-10-30", "ticket_id": "1046", "timestamp": "2026-12-01T05:49:45.117082Z"}, {"action": "approve", "agent_id": "A-14", "category": "Claim / Cashless", "completion_tokens": 198, "confidence": 0.91, "csat": 4.7, "edit_diff": null, "event_id": "27fd9fc08a074336aa7887222f2247de", "event_type": "agent_action", "final_response": "SENT", "id": 10, "latency_ms": 1128.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 832, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "2.1", "source_title": "Network Hospital Guide", "source_updated": null, "ticket_id": "1046", "timestamp": "2026-12-01T05:49:45.126497Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 145, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "ad96b48c231f4f9583e820f226428cee", "event_type": "suggestion_generated", "final_response": null, "id": 11, "latency_ms": 1165.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 2, "prompt_tokens": 625, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1048", "timestamp": "2026-12-01T05:49:45.136632Z"}, {"action": "approve", "agent_id": "A-15", "category": "Claim / Exclusion", "completion_tokens": 145, "confidence": 0.8, "csat": 4.4, "edit_diff": null, "event_id": "7015931b19144a6b870a4d43cc6d23e1", "event_type": "agent_action", "final_response": "SENT", "id": 12, "latency_ms": 1165.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 2, "prompt_tokens": 625, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "1048", "timestamp": "2026-12-01T05:49:45.144694Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 162, "confidence": 0.7, "csat": null, "edit_diff": null, "event_id": "5f4681422f274cbca18f048a352d81ea", "event_type": "suggestion_generated", "final_response": null, "id": 13, "latency_ms": 1202.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 1, "prompt_tokens": 678, "rejection_reason": null, "response_hours": null, "source_page": "13", "source_section": "8.2", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1049", "timestamp": "2026-12-01T05:49:45.153521Z"}, {"action": "edit", "agent_id": "A-16", "category": "Billing", "completion_tokens": 162, "confidence": 0.7, "csat": 4.2, "edit_diff": "Drafted paragraph 2 reworded for tone", "event_id": "15f7517bb14a4681b274970a3d31056b", "event_type": "agent_action", "final_response": "SENT", "id": 14, "latency_ms": 1202.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 1, "prompt_tokens": 678, "rejection_reason": null, "response_hours": 31.2, "source_page": null, "source_section": "8.2", "source_title": "Billing & Payments Handbook", "source_updated": null, "ticket_id": "1049", "timestamp": "2026-12-01T05:49:45.164545Z"}, {"action": null, "agent_id": null, "category": "Claim / Other", "completion_tokens": 179, "confidence": 0.62, "csat": null, "edit_diff": null, "event_id": "6dd5baee582d4c3db64d2b3a56208170", "event_type": "fallback_triggered", "final_response": null, "id": 15, "latency_ms": 1239.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": [\"Claim\", \"Damage\", \"Drone\", \"Caused\", \"Meteor\"], \"reason\": \"confidence_below_threshold\"}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 731, "rejection_reason": null, "response_hours": null, "source_page": "14", "source_section": "4.2", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1047", "timestamp": "2026-12-01T05:49:45.177122Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 196, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "dfa20e048ba74bfab100f67fe9f43816", "event_type": "suggestion_generated", "final_response": null, "id": 16, "latency_ms": 1276.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 784, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-001", "timestamp": "2026-12-01T05:49:45.185810Z"}, {"action": "approve", "agent_id": "A-18", "category": "Claim / Exclusion", "completion_tokens": 196, "confidence": 0.8, "csat": 4.0, "edit_diff": null, "event_id": "faf1756e4adb4edd8fa3fbcc90cf47ba", "event_type": "agent_action", "final_response": "SENT", "id": 17, "latency_ms": 1276.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 784, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-001", "timestamp": "2026-12-01T05:49:45.195244Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 143, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "c69dfa30fd624d859a26e3c344b19209", "event_type": "suggestion_generated", "final_response": null, "id": 18, "latency_ms": 1313.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 837, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-002", "timestamp": "2026-12-01T05:49:45.204303Z"}, {"action": "approve", "agent_id": "A-19", "category": "Claim / Exclusion", "completion_tokens": 143, "confidence": 0.8, "csat": 4.1, "edit_diff": null, "event_id": "40085f6d88b74d6eb8f1585f458ac939", "event_type": "agent_action", "final_response": "SENT", "id": 19, "latency_ms": 1313.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 837, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-002", "timestamp": "2026-12-01T05:49:45.214312Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 160, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "34dcfb8f193b42af8111e2277fc0cc88", "event_type": "suggestion_generated", "final_response": null, "id": 20, "latency_ms": 1350.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 630, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-003", "timestamp": "2026-12-01T05:49:45.225134Z"}, {"action": "approve", "agent_id": "A-20", "category": "Billing", "completion_tokens": 160, "confidence": 0.8, "csat": 4.2, "edit_diff": null, "event_id": "221abc09706545b493b559d074676191", "event_type": "agent_action", "final_response": "SENT", "id": 21, "latency_ms": 1350.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 630, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-003", "timestamp": "2026-12-01T05:49:45.234840Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 177, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "63fe71e89b1b4da292e7503f3c86c5ad", "event_type": "suggestion_generated", "final_response": null, "id": 22, "latency_ms": 1387.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 683, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-004", "timestamp": "2026-12-01T05:49:45.246013Z"}, {"action": "approve", "agent_id": "A-21", "category": "Billing", "completion_tokens": 177, "confidence": 0.8, "csat": 4.3, "edit_diff": null, "event_id": "cf9e4706e3f34eb9b418ecf4fa0d5bc0", "event_type": "agent_action", "final_response": "SENT", "id": 23, "latency_ms": 1387.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 683, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-004", "timestamp": "2026-12-01T05:49:45.255022Z"}, {"action": null, "agent_id": null, "category": "Renewal", "completion_tokens": 194, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "0e04cc6184bd443eaa7197cb9e4c47ca", "event_type": "suggestion_generated", "final_response": null, "id": 24, "latency_ms": 1424.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 736, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-005", "timestamp": "2026-12-01T05:49:45.265403Z"}, {"action": "approve", "agent_id": "A-10", "category": "Renewal", "completion_tokens": 194, "confidence": 0.8, "csat": 4.4, "edit_diff": null, "event_id": "d88d400771b34c2580aa2e438f6c8b5a", "event_type": "agent_action", "final_response": "SENT", "id": 25, "latency_ms": 1424.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 736, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-005", "timestamp": "2026-12-01T05:49:45.276407Z"}, {"action": null, "agent_id": null, "category": "Motor Claim", "completion_tokens": 141, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "aa3b1c118c1744198a01046faa874473", "event_type": "suggestion_generated", "final_response": null, "id": 26, "latency_ms": 1461.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 789, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-006", "timestamp": "2026-12-01T05:49:45.284082Z"}, {"action": "approve", "agent_id": "A-11", "category": "Motor Claim", "completion_tokens": 141, "confidence": 0.8, "csat": 4.5, "edit_diff": null, "event_id": "6d7d8f60d8094d1db176e5c791a175e3", "event_type": "agent_action", "final_response": "SENT", "id": 27, "latency_ms": 1461.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 789, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-006", "timestamp": "2026-12-01T05:49:45.293435Z"}, {"action": null, "agent_id": null, "category": "Motor Claim", "completion_tokens": 158, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "b9db1570f2b2438888b1a99357346176", "event_type": "suggestion_generated", "final_response": null, "id": 28, "latency_ms": 1498.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 842, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-007", "timestamp": "2026-12-01T05:49:45.302660Z"}, {"action": "approve", "agent_id": "A-12", "category": "Motor Claim", "completion_tokens": 158, "confidence": 0.8, "csat": 4.6, "edit_diff": null, "event_id": "ea577371b757497ca0fde5801e93c5c7", "event_type": "agent_action", "final_response": "SENT", "id": 29, "latency_ms": 1498.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 842, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-007", "timestamp": "2026-12-01T05:49:45.312665Z"}, {"action": null, "agent_id": null, "category": "Claim / Cashless", "completion_tokens": 175, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "a7b061cce79143ab877751cb26499d08", "event_type": "suggestion_generated", "final_response": null, "id": 30, "latency_ms": 1535.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 635, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-008", "timestamp": "2026-12-01T05:49:45.322147Z"}, {"action": "approve", "agent_id": "A-13", "category": "Claim / Cashless", "completion_tokens": 175, "confidence": 0.8, "csat": 4.0, "edit_diff": null, "event_id": "c3d94dc9dbda4d3db18f1dfdff81f471", "event_type": "agent_action", "final_response": "SENT", "id": 31, "latency_ms": 1535.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 635, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-008", "timestamp": "2026-12-01T05:49:45.329873Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 192, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "50090faded384e518282731c8e62b849", "event_type": "suggestion_generated", "final_response": null, "id": 32, "latency_ms": 1572.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 688, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-009", "timestamp": "2026-12-01T05:49:45.338992Z"}, {"action": "edit", "agent_id": "A-14", "category": "Claim / Exclusion", "completion_tokens": 192, "confidence": 0.8, "csat": 4.1, "edit_diff": "Drafted paragraph 2 reworded for tone", "event_id": "afe4fd6148444e3683bd9fba8003658a", "event_type": "agent_action", "final_response": "SENT", "id": 33, "latency_ms": 1572.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 688, "rejection_reason": null, "response_hours": 31.2, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-009", "timestamp": "2026-12-01T05:49:45.346764Z"}, {"action": null, "agent_id": null, "category": "Renewal", "completion_tokens": 139, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "66f8c4078fd34979bd57ab2c67d630a3", "event_type": "suggestion_generated", "final_response": null, "id": 34, "latency_ms": 989.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 741, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-010", "timestamp": "2026-12-01T05:49:45.356873Z"}, {"action": "approve", "agent_id": "A-15", "category": "Renewal", "completion_tokens": 139, "confidence": 0.8, "csat": 4.2, "edit_diff": null, "event_id": "923bba1b855a4b9c8630ed8f0b2a71bf", "event_type": "agent_action", "final_response": "SENT", "id": 35, "latency_ms": 989.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 741, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-010", "timestamp": "2026-12-01T05:49:45.364235Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 156, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "5c5e7282928346e8a4e052632520ceeb", "event_type": "suggestion_generated", "final_response": null, "id": 36, "latency_ms": 1026.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 794, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-011", "timestamp": "2026-12-01T05:49:45.374400Z"}, {"action": "approve", "agent_id": "A-16", "category": "Billing", "completion_tokens": 156, "confidence": 0.8, "csat": 4.3, "edit_diff": null, "event_id": "67d7b008cc6c4e548b4065b50fdbe5ee", "event_type": "agent_action", "final_response": "SENT", "id": 37, "latency_ms": 1026.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 794, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-011", "timestamp": "2026-12-01T05:49:45.382361Z"}, {"action": null, "agent_id": null, "category": "Motor Claim", "completion_tokens": 173, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "03fcdb7118054a9f9ab7d3021e1563a9", "event_type": "suggestion_generated", "final_response": null, "id": 38, "latency_ms": 1063.0, "model": "gpt-4o-mini (mock)", "payload": "{\"keywords\": null, \"reason\": null}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 847, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "H-012", "timestamp": "2026-12-01T05:49:45.391581Z"}, {"action": "approve", "agent_id": "A-17", "category": "Motor Claim", "completion_tokens": 173, "confidence": 0.8, "csat": 4.4, "edit_diff": null, "event_id": "abb35f2874b040d7903b2f88749bcb6d", "event_type": "agent_action", "final_response": "SENT", "id": 39, "latency_ms": 1063.0, "model": "gpt-4o-mini (mock)", "payload": "{}", "pii_engine": null, "pii_entities": 0, "prompt_tokens": 847, "rejection_reason": null, "response_hours": 27.6, "source_page": null, "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": null, "ticket_id": "H-012", "timestamp": "2026-12-01T05:49:45.399206Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 110, "confidence": 0.73, "csat": null, "edit_diff": null, "event_id": "3eae7617999348a697c5fa087a78c828", "event_type": "suggestion_generated", "final_response": null, "id": 40, "latency_ms": 4.3, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Gold Health Plan Policy v3, section 4.2 (page 14), the policy states: Pre-existing conditions are excluded from coverage for the first 36 months from the policy commencement date. A condition is pre-existing if it was diagnosed, treated, or medically advised before commencement.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 6, "prompt_tokens": 436, "rejection_reason": null, "response_hours": null, "source_page": "14", "source_section": "4.2", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1042", "timestamp": "2026-12-01T05:49:45.412762Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 105, "confidence": 0.83, "csat": null, "edit_diff": null, "event_id": "7f0fb39133b341ed858d5312a5705d47", "event_type": "suggestion_generated", "final_response": null, "id": 41, "latency_ms": 3.6, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.1 (page 12), the policy states: If a renewal payment fails, the system retries the registered payment method twice at 24-hour intervals. The policy enters a 30-day grace period after the due date.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 2, "prompt_tokens": 404, "rejection_reason": null, "response_hours": null, "source_page": "12", "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1043", "timestamp": "2026-12-01T05:49:45.424022Z"}, {"action": null, "agent_id": null, "category": "Renewal", "completion_tokens": 105, "confidence": 0.73, "csat": null, "edit_diff": null, "event_id": "cc3979c0dfae4b51ae86afeec0b4a9b8", "event_type": "suggestion_generated", "final_response": null, "id": 42, "latency_ms": 4.4, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.1 (page 12), the policy states: If a renewal payment fails, the system retries the registered payment method twice at 24-hour intervals. The policy enters a 30-day grace period after the due date.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 415, "rejection_reason": null, "response_hours": null, "source_page": "12", "source_section": "8.1", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1044", "timestamp": "2026-12-01T05:49:45.436168Z"}, {"action": null, "agent_id": null, "category": "Motor Claim", "completion_tokens": 111, "confidence": 0.9, "csat": null, "edit_diff": null, "event_id": "90e720a934984cddb0c7687227ee87fc", "event_type": "suggestion_generated", "final_response": null, "id": 43, "latency_ms": 3.9, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Motor Insurance Policy v2, section 3.1 (page 9), the policy states: A deductible of INR 5,000 applies to each own-damage claim for a private motor car. The deductible is reduced to INR 2,000 if the vehicle is repaired at an authorised network garage.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 386, "rejection_reason": null, "response_hours": null, "source_page": "9", "source_section": "3.1", "source_title": "Motor Insurance Policy v2", "source_updated": "2026-09-15", "ticket_id": "1045", "timestamp": "2026-12-01T05:49:45.450232Z"}, {"action": null, "agent_id": null, "category": "Claim / Cashless", "completion_tokens": 111, "confidence": 0.91, "csat": null, "edit_diff": null, "event_id": "a3d5a17005e945a9a9a05039568f0c31", "event_type": "suggestion_generated", "final_response": null, "id": 44, "latency_ms": 3.4, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Network Hospital Guide, section 2.1 (page 8), the policy states: Cashless claims are settled directly with empanelled network hospitals. The insured must be admitted to a network hospital in the current directory and must share the policy number at the time of admission.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 403, "rejection_reason": null, "response_hours": null, "source_page": "8", "source_section": "2.1", "source_title": "Network Hospital Guide", "source_updated": "2026-10-30", "ticket_id": "1046", "timestamp": "2026-12-01T05:49:45.464185Z"}, {"action": null, "agent_id": null, "category": "Claim / Other", "completion_tokens": 110, "confidence": 0.64, "csat": null, "edit_diff": null, "event_id": "9d83598740e440b4b9b3a4d6037946ad", "event_type": "suggestion_generated", "final_response": null, "id": 45, "latency_ms": 7.0, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Gold Health Plan Policy v3, section 4.2 (page 14), the policy states: Pre-existing conditions are excluded from coverage for the first 36 months from the policy commencement date. A condition is pre-existing if it was diagnosed, treated, or medically advised before commencement.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 0, "prompt_tokens": 416, "rejection_reason": null, "response_hours": null, "source_page": "14", "source_section": "4.2", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1047", "timestamp": "2026-12-01T05:49:45.480753Z"}, {"action": null, "agent_id": null, "category": "Claim / Other", "completion_tokens": null, "confidence": 0.64, "csat": null, "edit_diff": null, "event_id": "8a6032da871641038b7114140734efe7", "event_type": "fallback_triggered", "final_response": null, "id": 46, "latency_ms": 7.0, "model": null, "payload": "{\"keywords\": [\"Claim\", \"Damage\", \"Drone\", \"Caused\", \"Meteor\"], \"reason\": \"confidence_below_threshold\"}", "pii_engine": null, "pii_entities": null, "prompt_tokens": null, "rejection_reason": null, "response_hours": null, "source_page": null, "source_section": null, "source_title": null, "source_updated": null, "ticket_id": "1047", "timestamp": "2026-12-01T05:49:45.491556Z"}, {"action": null, "agent_id": null, "category": "Claim / Exclusion", "completion_tokens": 114, "confidence": 0.8, "csat": null, "edit_diff": null, "event_id": "3c193b4351ed471a8c3716196c0dac2e", "event_type": "suggestion_generated", "final_response": null, "id": 47, "latency_ms": 7.1, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Gold Health Plan Policy v3, section 5.1 (page 18), the policy states: A waiting period of 30 days applies to all hospitalisation claims other than accidents. Maternity and newborn care benefits are covered after a continuous waiting period of 24 months from the commencement date.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 2, "prompt_tokens": 396, "rejection_reason": null, "response_hours": null, "source_page": "18", "source_section": "5.1", "source_title": "Gold Health Plan Policy v3", "source_updated": "2026-11-02", "ticket_id": "1048", "timestamp": "2026-12-01T05:49:45.508385Z"}, {"action": null, "agent_id": null, "category": "Billing", "completion_tokens": 109, "confidence": 0.7, "csat": null, "edit_diff": null, "event_id": "5dd791410bcb40609bbb9498ece0ec95", "event_type": "suggestion_generated", "final_response": null, "id": 48, "latency_ms": 6.7, "model": "gpt-4o-mini (mock)", "payload": "{\"draft\": \"Dear Customer,\\n\\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.2 (page 13), the policy states: Approved refunds are processed to the original payment method within 7 to 10 business days. Refunds for cancelled policies are net of the earned premium for the period under risk.\\n\\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\\n\\nKind regards,\\nCustomer Support Team\", \"retrieval_engine\": \"bm25-keyword\"}", "pii_engine": "regex-fallback", "pii_entities": 1, "prompt_tokens": 386, "rejection_reason": null, "response_hours": null, "source_page": "13", "source_section": "8.2", "source_title": "Billing & Payments Handbook", "source_updated": "2026-10-20", "ticket_id": "1049", "timestamp": "2026-12-01T05:49:45.532403Z"}], "dashboard": {"actions_recorded": 19, "ai_assist_rate": 0.6667, "approve_rate": 0.5556, "avg_confidence": 0.79, "avg_csat": 4.31, "cost_per_resolution": 0.00051, "csat_by_category": {"Billing": 4.26, "Claim / Cashless": 4.35, "Claim / Exclusion": 4.24, "Motor Claim": 4.4, "Renewal": 4.37}, "fallback_events": 2, "fallback_rate": 0.069, "guardrails": [{"action_on_breach": "Immediate shutdown; root-cause analysis before restart", "name": "PII leakage incidents", "ok": true, "threshold": "0", "value": "0"}, {"action_on_breach": "Pause suggestions; review prompt and retrieval", "name": "Hallucination-tagged rejections", "ok": true, "threshold": "\u003c 5 %", "value": "0.0%"}, {"action_on_breach": "Activate human review for all suggestions", "name": "CSAT change vs baseline", "ok": true, "threshold": "> −0.3 pt", "value": "+0.11"}, {"action_on_breach": "Tune confidence threshold or expand policy corpus", "name": "Fallback rate (7-day rolling)", "ok": true, "threshold": "≤ 25 %", "value": "6.9%"}], "latency_p95_ms": 1535.0, "mean_first_response_hours": 28.2, "override_by_category": {"Billing": 0.4, "Claim / Cashless": 0.0, "Claim / Exclusion": 0.2, "Motor Claim": 0.25, "Renewal": 0.0}, "override_rate": 0.1481, "recent_events": [{"action": null, "agent_id": null, "confidence": 0.7, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1049", "timestamp": "2026-12-01T05:49:45.532403Z"}, {"action": null, "agent_id": null, "confidence": 0.8, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1048", "timestamp": "2026-12-01T05:49:45.508385Z"}, {"action": null, "agent_id": null, "confidence": 0.64, "event_type": "fallback_triggered", "reason": null, "ticket_id": "1047", "timestamp": "2026-12-01T05:49:45.491556Z"}, {"action": null, "agent_id": null, "confidence": 0.64, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1047", "timestamp": "2026-12-01T05:49:45.480753Z"}, {"action": null, "agent_id": null, "confidence": 0.91, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1046", "timestamp": "2026-12-01T05:49:45.464185Z"}, {"action": null, "agent_id": null, "confidence": 0.9, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1045", "timestamp": "2026-12-01T05:49:45.450232Z"}, {"action": null, "agent_id": null, "confidence": 0.73, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1044", "timestamp": "2026-12-01T05:49:45.436168Z"}, {"action": null, "agent_id": null, "confidence": 0.83, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1043", "timestamp": "2026-12-01T05:49:45.424022Z"}, {"action": null, "agent_id": null, "confidence": 0.73, "event_type": "suggestion_generated", "reason": null, "ticket_id": "1042", "timestamp": "2026-12-01T05:49:45.412762Z"}, {"action": "approve", "agent_id": "A-17", "confidence": 0.8, "event_type": "agent_action", "reason": null, "ticket_id": "H-012", "timestamp": "2026-12-01T05:49:45.399206Z"}, {"action": null, "agent_id": null, "confidence": 0.8, "event_type": "suggestion_generated", "reason": null, "ticket_id": "H-012", "timestamp": "2026-12-01T05:49:45.391581Z"}, {"action": "approve", "agent_id": "A-16", "confidence": 0.8, "event_type": "agent_action", "reason": null, "ticket_id": "H-011", "timestamp": "2026-12-01T05:49:45.382361Z"}], "response_time_reduction": 0.4132, "suggestions_shown": 27, "window": "All seeded demo events (no measured production baseline)"}, "health": {"audit_events": 48, "confidence_threshold": 0.7, "latency_ceiling_ms": 2000.0, "llm_mode": "mock", "model": "gpt-4o-mini", "pii_engine": "regex-fallback (optional Presidio not active)", "retrieval_engine": "bm25-keyword", "status": "ok", "token_budget": 1200}, "suggestions": {"1042": {"available": true, "completion_tokens": 110, "confidence": 0.73, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Gold Health Plan Policy v3, section 4.2 (page 14), the policy states: Pre-existing conditions are excluded from coverage for the first 36 months from the policy commencement date. A condition is pre-existing if it was diagnosed, treated, or medically advised before commencement.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 4.3, "model": "gpt-4o-mini (mock)", "pii_entities": 6, "prompt_tokens": 436, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "GOLD-HLT-V3", "last_updated": "2026-11-02", "page": 14, "section": "4.2", "title": "Gold Health Plan Policy v3"}, "ticket_id": "1042", "tier": "medium"}, "1043": {"available": true, "completion_tokens": 105, "confidence": 0.83, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.1 (page 12), the policy states: If a renewal payment fails, the system retries the registered payment method twice at 24-hour intervals. The policy enters a 30-day grace period after the due date.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 3.6, "model": "gpt-4o-mini (mock)", "pii_entities": 2, "prompt_tokens": 404, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "BILL-HB1", "last_updated": "2026-10-20", "page": 12, "section": "8.1", "title": "Billing & Payments Handbook"}, "ticket_id": "1043", "tier": "medium"}, "1044": {"available": true, "completion_tokens": 105, "confidence": 0.73, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.1 (page 12), the policy states: If a renewal payment fails, the system retries the registered payment method twice at 24-hour intervals. The policy enters a 30-day grace period after the due date.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 4.4, "model": "gpt-4o-mini (mock)", "pii_entities": 0, "prompt_tokens": 415, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "BILL-HB1", "last_updated": "2026-10-20", "page": 12, "section": "8.1", "title": "Billing & Payments Handbook"}, "ticket_id": "1044", "tier": "medium"}, "1045": {"available": true, "completion_tokens": 111, "confidence": 0.9, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Motor Insurance Policy v2, section 3.1 (page 9), the policy states: A deductible of INR 5,000 applies to each own-damage claim for a private motor car. The deductible is reduced to INR 2,000 if the vehicle is repaired at an authorised network garage.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 3.9, "model": "gpt-4o-mini (mock)", "pii_entities": 0, "prompt_tokens": 386, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "MOTOR-V2", "last_updated": "2026-09-15", "page": 9, "section": "3.1", "title": "Motor Insurance Policy v2"}, "ticket_id": "1045", "tier": "high"}, "1046": {"available": true, "completion_tokens": 111, "confidence": 0.91, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Network Hospital Guide, section 2.1 (page 8), the policy states: Cashless claims are settled directly with empanelled network hospitals. The insured must be admitted to a network hospital in the current directory and must share the policy number at the time of admission.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 3.4, "model": "gpt-4o-mini (mock)", "pii_entities": 0, "prompt_tokens": 403, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "NET-HOSP-GUIDE", "last_updated": "2026-10-30", "page": 8, "section": "2.1", "title": "Network Hospital Guide"}, "ticket_id": "1046", "tier": "high"}, "1047": {"available": false, "completion_tokens": 110, "confidence": 0.64, "draft_response": "", "keywords": ["Claim", "Damage", "Drone", "Caused", "Meteor"], "latency_ms": 7.0, "model": "gpt-4o-mini (mock)", "pii_entities": 0, "prompt_tokens": 416, "reason": "confidence_below_threshold", "redaction_engine": "regex-fallback", "source": {"doc_id": "GOLD-HLT-V3", "last_updated": "2026-11-02", "page": 14, "section": "4.2", "title": "Gold Health Plan Policy v3"}, "ticket_id": "1047", "tier": "low"}, "1048": {"available": true, "completion_tokens": 114, "confidence": 0.8, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Gold Health Plan Policy v3, section 5.1 (page 18), the policy states: A waiting period of 30 days applies to all hospitalisation claims other than accidents. Maternity and newborn care benefits are covered after a continuous waiting period of 24 months from the commencement date.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 7.1, "model": "gpt-4o-mini (mock)", "pii_entities": 2, "prompt_tokens": 396, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "GOLD-HLT-V3", "last_updated": "2026-11-02", "page": 18, "section": "5.1", "title": "Gold Health Plan Policy v3"}, "ticket_id": "1048", "tier": "medium"}, "1049": {"available": true, "completion_tokens": 109, "confidence": 0.7, "draft_response": "Dear Customer,\n\nThank you for your enquiry. Under Billing & Payments Handbook, section 8.2 (page 13), the policy states: Approved refunds are processed to the original payment method within 7 to 10 business days. Refunds for cancelled policies are net of the earned premium for the period under risk.\n\nIf you would like us to review your specific circumstances, please reply to this ticket with the relevant dates and documents. We will then confirm the next steps.\n\nKind regards,\nCustomer Support Team", "keywords": [], "latency_ms": 6.7, "model": "gpt-4o-mini (mock)", "pii_entities": 1, "prompt_tokens": 386, "reason": "", "redaction_engine": "regex-fallback", "source": {"doc_id": "BILL-HB1", "last_updated": "2026-10-20", "page": 13, "section": "8.2", "title": "Billing & Payments Handbook"}, "ticket_id": "1049", "tier": "medium"}}, "tickets": [{"body": "Hi, I am John Smith, policy number POL-2024-00123. I was diagnosed with a condition before I bought the Gold health plan. Is a pre-existing condition covered under plan gold? Please reply to john.smith@example.com or call +91-99999-99999. My address is 12 Main Street, Mumbai and my account number is ACC-456789.", "category": "Claim / Exclusion", "csat": 4.6, "id": "1042", "priority": "High", "received_at": "2026-12-01T09:14:00Z", "status": "Open", "subject": "Pre-existing condition cover query"}, {"body": "My renewal payment failed twice. Will my policy lapse immediately? I paid from account ACC-111222 and the policy is POL-2024-00456. Please confirm what happens during the grace period.", "category": "Billing", "csat": 4.3, "id": "1043", "priority": "Normal", "received_at": "2026-12-01T09:31:00Z", "status": "Open", "subject": "Renewal payment failed"}, {"body": "Does the grace period apply if I paid the renewal premium on the 32nd day after the due date? I need to know whether my hospitalisation claim is still admissible and whether any deduction applies to the claim amount.", "category": "Renewal", "csat": 4.5, "id": "1044", "priority": "Normal", "received_at": "2026-12-01T10:02:00Z", "status": "Open", "subject": "Grace period after late renewal"}, {"body": "I have a motor claim for damage to my private car. What deductible applies to an own damage claim if I repair at an authorised network garage? What documents must be submitted and by when?", "category": "Motor Claim", "csat": 4.1, "id": "1045", "priority": "High", "received_at": "2026-12-01T10:20:00Z", "status": "Open", "subject": "Own damage deductible"}, {"body": "I need cashless treatment at a network hospital. Do I need pre-authorisation for planned hospitalisation and how long is it valid? Can I share my policy number at admission instead of at registration?", "category": "Claim / Cashless", "csat": 4.7, "id": "1046", "priority": "High", "received_at": "2026-12-01T11:05:00Z", "status": "Open", "subject": "Cashless hospital admission"}, {"body": "Can I claim for damage to my drone caused by a meteor shower during a fishery expedition? Please confirm whether interplanetary commuting is covered under my current plan and quote the relevant galaxy warranty clause.", "category": "Claim / Other", "csat": 3.9, "id": "1047", "priority": "Normal", "received_at": "2026-12-01T11:40:00Z", "status": "Open", "subject": "Unusual damage query"}, {"body": "Priya Sharma here. How long is the waiting period for maternity and newborn care benefits under the Gold plan? Does the waiting period apply to emergency accident admissions? My email is priya.sharma@example.com.", "category": "Claim / Exclusion", "csat": 4.4, "id": "1048", "priority": "Normal", "received_at": "2026-12-01T12:10:00Z", "status": "Open", "subject": "Maternity waiting period"}, {"body": "My cancellation refund was approved last week. When will the money reach my account ACC-987654? Can I share a refund reference number with the customer over email?", "category": "Billing", "csat": 4.2, "id": "1049", "priority": "Normal", "received_at": "2026-12-01T12:55:00Z", "status": "Open", "subject": "Refund timeline"}]};
+const STATIC_MODE = location.protocol === 'file:' ||
+  !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const mockState = {
+  tickets: DEMO_DATA.tickets.map(t => ({ ...t })),
+  audit: DEMO_DATA.audit.map(e => ({ ...e })),
+};
+
+function dashboardFromEvents() {
+  const ev = mockState.audit;
+  const sugg = ev.filter(e => e.event_type === 'suggestion_generated');
+  const actions = ev.filter(e => e.event_type === 'agent_action');
+  const falls = ev.filter(e => e.event_type === 'fallback_triggered');
+  const approved = actions.filter(e => e.action === 'approve').length;
+  const edited = actions.filter(e => e.action === 'edit').length;
+  const rejected = actions.filter(e => e.action === 'reject').length;
+  const shown = sugg.length;
+  const byCat = {};
+  actions.forEach(e => {
+    const c = e.category || 'Uncategorised';
+    byCat[c] = byCat[c] || { n: 0, o: 0 };
+    byCat[c].n++;
+    if (e.action === 'edit' || e.action === 'reject') byCat[c].o++;
+  });
+  const override_by_category = {};
+  Object.keys(byCat).forEach(c => {
+    override_by_category[c] = +(byCat[c].o / byCat[c].n).toFixed(3);
+  });
+  const avg = values => values.length
+    ? +(values.reduce((a, b) => a + b, 0) / values.length).toFixed(2) : 0;
+  const avg_csat = avg(actions.map(e => e.csat).filter(v => v !== null && v !== undefined));
+  const avg_confidence = avg(sugg.map(e => e.confidence).filter(v => v !== null && v !== undefined));
+  const fallback_rate = (shown + falls.length)
+    ? +(falls.length / (shown + falls.length)).toFixed(4) : 0;
+  const hallucination_rate = shown
+    ? actions.filter(e => e.rejection_reason === 'hallucination').length / shown : 0;
+  return {
+    ...DEMO_DATA.dashboard,
+    suggestions_shown: shown,
+    actions_recorded: actions.length,
+    fallback_events: falls.length,
+    ai_assist_rate: shown ? +((approved + edited) / shown).toFixed(4) : 0,
+    override_rate: shown ? +((edited + rejected) / shown).toFixed(4) : 0,
+    approve_rate: shown ? +(approved / shown).toFixed(4) : 0,
+    avg_confidence: avg_confidence,
+    fallback_rate: fallback_rate,
+    avg_csat: avg_csat,
+    override_by_category: override_by_category,
+    guardrails: [
+      { name: 'PII leakage incidents', value: '0', threshold: '0', ok: true },
+      { name: 'Hallucination-tagged rejections',
+        value: (hallucination_rate * 100).toFixed(1) + '%', threshold: '< 5 %',
+        ok: hallucination_rate < 0.05 },
+      { name: 'CSAT change vs baseline',
+        value: (avg_csat - 4.2 >= 0 ? '+' : '') + (avg_csat - 4.2).toFixed(2),
+        threshold: '> -0.3 pt', ok: avg_csat - 4.2 > -0.3 },
+      { name: 'Fallback rate (7-day rolling)',
+        value: (fallback_rate * 100).toFixed(1) + '%', threshold: '<= 25 %',
+        ok: fallback_rate <= 0.25 },
+    ],
+    recent_events: ev.slice(-12).reverse().map(e => ({
+      timestamp: e.timestamp, ticket_id: e.ticket_id, event_type: e.event_type,
+      action: e.action, reason: e.rejection_reason, agent_id: e.agent_id,
+      confidence: e.confidence,
+    })),
+  };
+}
+
+async function mockApi(path, options) {
+  const method = (options && options.method) || 'GET';
+  let body = {};
+  try { body = options && options.body ? JSON.parse(options.body) : {}; } catch (e) {}
+  const p = path.split('?')[0];
+  const stamp = () => new Date().toISOString();
+  if (p === '/api/health') return DEMO_DATA.health;
+  if (p === '/api/tickets' && method === 'GET') {
+    return mockState.tickets.map(t => ({ ...t }));
+  }
+  if (p.indexOf('/api/tickets/') === 0 && method === 'GET') {
+    const id = p.split('/').pop();
+    const ticket = mockState.tickets.find(t => t.id === id);
+    return ticket ? { ...ticket } : { error: 'Ticket not found' };
+  }
+  if (p === '/api/suggestions' && method === 'POST') {
+    return DEMO_DATA.suggestions[body.ticket_id] || {
+      ticket_id: String(body.ticket_id || ''), available: false,
+      reason: 'unknown_ticket', confidence: 0, keywords: [], tier: 'low',
+    };
+  }
+  if (p === '/api/actions' && method === 'POST') {
+    const ticket = mockState.tickets.find(t => t.id === body.ticket_id);
+    if (!ticket) return { error: 'Unknown ticket' };
+    const final = body.action === 'reject' ? 'DISCARDED' : 'SENT';
+    ticket.status = final;
+    mockState.audit.push({
+      event_id: 'static-' + Date.now(), ticket_id: ticket.id,
+      event_type: 'agent_action', action: body.action,
+      agent_id: body.agent_id || 'A-17', timestamp: stamp(),
+      category: ticket.category, confidence: 0.8, csat: ticket.csat,
+      final_response: final, rejection_reason: body.rejection_reason || null,
+      response_hours: 27.6, prompt_tokens: 420, completion_tokens: 118,
+      model: 'gpt-4o-mini (mock)',
+    });
+    return {
+      ticket_id: ticket.id, action: body.action, status: final,
+      event_id: 'static', timestamp: stamp(), audit_logged: true,
+    };
+  }
+  if (p === '/api/dashboard') return dashboardFromEvents();
+  if (p === '/api/audit') {
+    const query = new URLSearchParams(path.split('?')[1] || '');
+    const id = query.get('ticket_id');
+    return mockState.audit.filter(e => !id || e.ticket_id === id);
+  }
+  if (p === '/api/demo/reset') {
+    mockState.tickets = DEMO_DATA.tickets.map(t => ({ ...t }));
+    mockState.audit = DEMO_DATA.audit.map(e => ({ ...e }));
+    return { reset: true, events: mockState.audit.length };
+  }
+  throw new Error('Unknown endpoint: ' + p);
+}
+
+async function api(path, options) {
+  if (STATIC_MODE) return mockApi(path, options);
+  try {
+    const res = await fetch(path, options);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    return data;
+  } catch (e) {
+    // GitHub Pages / file:// / backend down: use the embedded deterministic demo.
+    return mockApi(path, options);
+  }
+}
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+async function init() {
+  if (STATIC_MODE) {
+    const brand = document.querySelector('.brand span');
+    if (brand) brand.textContent = '· static demo (no backend)';
+  }
+  try {
+    const health = await api('/api/health');
+    $('mode').textContent = `${health.llm_mode} LLM · ${health.pii_engine.split(' ')[0]} · threshold ${health.confidence_threshold}`;
+  } catch (e) { $('mode').textContent = 'API offline — start the demo server'; }
+  try {
+    state.tickets = await api('/api/tickets');
+    renderTickets();
+    await selectTicket(state.tickets[0].id);
+  } catch (e) { $('ticketList').innerHTML = `<div class="pad">Could not load tickets: ${esc(e.message)}</div>`; }
+}
+
+function renderTickets() {
+  $('ticketList').innerHTML = state.tickets.map(t => `
+    <div class="ticket ${t.id === state.selected ? 'active' : ''}" data-id="${esc(t.id)}">
+      <b>#${esc(t.id)} · ${esc(t.subject)}</b>
+      <small>${esc(t.category)} · <span class="pill ${t.priority.toLowerCase()}">${esc(t.priority)}</span></small>
+    </div>`).join('');
+  document.querySelectorAll('.ticket').forEach(el =>
+    el.addEventListener('click', () => selectTicket(el.dataset.id)));
+}
+
+async function selectTicket(id) {
+  state.selected = id;
+  renderTickets();
+  $('ticketTitle').textContent = `Ticket #${id}`;
+  $('ticketBody').innerHTML = '<div class="skeleton"><span class="spinner"></span>Opening ticket…</div>';
+  $('suggestion').innerHTML = '<div class="skeleton"><span class="spinner"></span>Generating grounded draft…</div>';
+  try {
+    state.ticket = await api(`/api/tickets/${encodeURIComponent(id)}`);
+    $('ticketBody').innerHTML = `
+      <div class="meta"><span>${esc(state.ticket.category)}</span><span>Priority: ${esc(state.ticket.priority)}</span>
+      <span>Received: ${esc(state.ticket.received_at.slice(0,16).replace('T',' '))}</span><span>Status: ${esc(state.ticket.status)}</span></div>
+      <div class="ticket-text">${esc(state.ticket.body)}</div>
+      <div class="notice">PII redaction runs before the LLM call. The draft is grounded in retrieved policy excerpts; nothing is sent without your approval.</div>`;
+    await loadSuggestion(id);
+  } catch (e) { $('ticketBody').innerHTML = `<div class="pad">${esc(e.message)}</div>`; }
+}
+
+async function loadSuggestion(id) {
+  try {
+    state.suggestion = await api('/api/suggestions', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ticket_id:id})
+    });
+    renderSuggestion();
+  } catch (e) { $('suggestion').innerHTML = `<div class="fallback">AI suggestion unavailable: ${esc(e.message)}</div>`; }
+}
+
+function renderSuggestion() {
+  const s = state.suggestion;
+  if (!s) return;
+  const foot = `<div class="fine">${esc(s.model)} · ${s.latency_ms} ms · ${s.prompt_tokens} in / ${s.completion_tokens} out tokens · ${s.pii_entities} PII entities removed (${esc(s.redaction_engine)})</div>`;
+  if (!s.available) {
+    $('suggestion').innerHTML = `
+      <div class="fallback">
+        <h4>⚠ ${s.reason === 'confidence_below_threshold' ? 'Confidence too low for an AI suggestion' : 'AI suggestion unavailable'}</h4>
+        <div>Manual response required. Confidence ${s.confidence.toFixed(2)} (threshold 0.70). Ticket moved to the Manual Review queue.</div>
+        <div class="chips">${(s.keywords||[]).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div>
+        <div class="fine">${foot}</div>
+      </div>`;
+    return;
+  }
+  $('suggestion').innerHTML = `
+    <span class="badge ${s.tier}">${s.tier.toUpperCase()} CONFIDENCE · ${s.confidence.toFixed(2)}</span>
+    <div class="draft" style="margin-top:12px">${esc(s.draft_response)}</div>
+    <div class="source"><b>Source citation</b><br>${esc(s.source?.title)} · section ${esc(s.source?.section)} · page ${esc(s.source?.page)}<br>Last updated: ${esc(s.source?.last_updated)}
+    <br><a href="#" id="verify">Verify source ↗</a></div>
+    <div class="actions">
+      <button class="btn approve" data-act="approve">✅ Approve</button>
+      <button class="btn" data-act="edit">✏️ Edit then send</button>
+      <button class="btn reject" data-act="reject">❌ Reject</button>
+    </div>
+    <div class="editor" id="editor"></div>
+    ${foot}`;
+  $('verify').addEventListener('click', e => { e.preventDefault(); toast('Demo: source document opens in the real support console'); });
+  document.querySelectorAll('[data-act]').forEach(btn => btn.addEventListener('click', () => beginAction(btn.dataset.act)));
+}
+
+function beginAction(action) {
+  const s = state.suggestion;
+  const editor = $('editor');
+  if (action === 'approve') { submit({action:'approve'}); return; }
+  if (action === 'edit') {
+    editor.innerHTML = `<textarea id="edited" rows="7">${esc(s.draft_response)}</textarea>
+      <div class="row"><button class="btn approve" id="saveEdit">Save &amp; send</button><button class="btn" id="cancel">Cancel</button></div>`;
+    $('saveEdit').addEventListener('click', () => submit({action:'edit', edited_response:$('edited').value}));
+  } else {
+    editor.innerHTML = `<select id="reason">
+        <option value="wrong_clause">Wrong clause</option><option value="poor_tone">Poor tone</option>
+        <option value="hallucination">Hallucination</option><option value="other">Other</option></select>
+      <div class="row"><button class="btn reject" id="confirmReject">Confirm rejection</button><button class="btn" id="cancel">Cancel</button></div>`;
+    $('confirmReject').addEventListener('click', () => submit({action:'reject', rejection_reason:$('reason').value}));
+  }
+  $('cancel').addEventListener('click', () => { editor.innerHTML=''; });
+}
+
+async function submit(extra) {
+  try {
+    const result = await api('/api/actions', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ticket_id:state.selected, agent_id:'A-17', ...extra})
+    });
+    toast(`${extra.action.toUpperCase()} logged to audit · ${result.status}`);
+    state.ticket.status = result.status;
+    $('ticketBody').innerHTML = $('ticketBody').innerHTML.replace(/Status: [^<]+/, `Status: ${result.status}`);
+    $('editor').innerHTML = '';
+  } catch (e) { toast(`Action failed: ${e.message}`); }
+}
+
+async function loadDashboard() {
+  try {
+    const d = await api('/api/dashboard');
+    const cards = [
+      ['AI assist rate', (d.ai_assist_rate*100).toFixed(1)+'%', 'target ≥ 60%'],
+      ['Override rate', (d.override_rate*100).toFixed(1)+'%', 'target ≤ 25%'],
+      ['Avg confidence', d.avg_confidence.toFixed(2), 'High ≥ 0.85'],
+      ['Fallback rate', (d.fallback_rate*100).toFixed(1)+'%', 'target ≤ 15%'],
+      ['Cost / resolution', '$'+d.cost_per_resolution.toFixed(5), 'target ≤ $0.08'],
+      ['CSAT', d.avg_csat.toFixed(2)+' / 5', 'target ≥ 4.3'],
+      ['First-response time', d.mean_first_response_hours+' h', `−${(d.response_time_reduction*100).toFixed(1)}% vs assumed 48 h`],
+      ['Latency P95', d.latency_p95_ms+' ms', 'target ≤ 1800 ms'],
+    ];
+    $('metrics').innerHTML = cards.map(([l,v,n]) => `<div class="metric"><label>${l}</label><strong>${v}</strong><small>${n}</small></div>`).join('');
+    const cats = Object.entries(d.override_by_category || {});
+    $('byCategory').innerHTML = cats.length ? cats.map(([k,v]) => `
+      <div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><b>${(v*100).toFixed(0)}%</b></div>
+      <div class="bar"><i style="width:${Math.min(100,v*100*3)}%"></i></div></div>`).join('') : '<div class="fine">No actions yet.</div>';
+    $('guardrails').innerHTML = `<table><tr><th>Guardrail</th><th>Value</th><th>Threshold</th></tr>${d.guardrails.map(g => `
+      <tr><td>${esc(g.name)}</td><td class="${g.ok?'ok':'bad'}">${esc(g.value)} ${g.ok?'✓':'✗'}</td><td>${esc(g.threshold)}</td></tr>`).join('')}</table>
+      <div class="fine">${esc(d.window)}</div>`;
+    $('auditEvents').innerHTML = `<table><tr><th>Time</th><th>Ticket</th><th>Event</th><th>Action</th><th>Reason</th><th>Agent</th></tr>${d.recent_events.map(e => `
+      <tr><td>${esc(e.timestamp.slice(11,19))}</td><td>#${esc(e.ticket_id)}</td><td>${esc(e.event_type)}</td>
+      <td>${esc(e.action||'—')}</td><td>${esc(e.reason||'—')}</td><td>${esc(e.agent_id||'—')}</td></tr>`).join('')}</table>`;
+  } catch (e) { $('metrics').innerHTML = `<div class="card pad">Dashboard unavailable: ${esc(e.message)}</div>`; }
+}
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+  state.tab = tab.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+  $('view-console').hidden = state.tab !== 'console';
+  $('view-dashboard').hidden = state.tab !== 'dashboard';
+  if (state.tab === 'dashboard') loadDashboard();
+}));
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1250" viewBox="0 0 1400 1250" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .frame { fill:#ffffff; stroke:#1f3864; stroke-width:2; }
+      .hdr { fill:#1f3864; }
+      .box { fill:#f7f9fc; stroke:#9aa9bd; stroke-width:1.5; }
+      .box2 { fill:#eef4fb; stroke:#5a78a0; stroke-width:1.5; }
+      .ok { fill:#e8f5e9; stroke:#2e7d32; stroke-width:1.5; }
+      .warn { fill:#fff4e5; stroke:#b8860b; stroke-width:1.5; }
+      .bad { fill:#fdeee9; stroke:#c0553d; stroke-width:1.5; }
+      .lbl { font-size:14px; fill:#26364d; }
+      .small { font-size:11px; fill:#5b6b80; }
+      .tiny { font-size:10px; fill:#5b6b80; }
+      .white { font-size:13px; fill:#ffffff; }
+      .title { font-size:20px; font-weight:700; fill:#1f3864; }
+      .ftitle { font-size:15px; font-weight:700; fill:#1f3864; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="1250" fill="#e9edf3"/>
+  <text x="700" y="40" text-anchor="middle" font-size="24" font-weight="700" fill="#1f3864">Wireframe Sheet — AI Copilot v1</text>
+  <text x="700" y="60" text-anchor="middle" class="small">PRD-P01-v1.0 section 8 · greybox specs · interactive demo in app/frontend/standalone.html</text>
+
+  <!-- ============ FRAME 1 ============ -->
+  <rect x="30" y="80" width="1340" height="370" rx="8" class="frame"/>
+  <rect x="30" y="80" width="1340" height="34" rx="8" class="hdr"/>
+  <text x="45" y="102" class="white" font-weight="700">FRAME 1 — Agent console · suggestion ready (FR-01 / FR-03 / FR-04)</text>
+
+  <rect x="48" y="130" width="280" height="295" class="box"/>
+  <text x="60" y="150" class="small" font-weight="700">TICKET QUEUE</text>
+  <rect x="60" y="162" width="256" height="46" class="box2"/>
+  <text x="70" y="180" class="lbl" font-weight="700">#1042  Claim / Exclusion</text>
+  <text x="70" y="198" class="tiny">High priority · SLA 6 h</text>
+  <rect x="60" y="214" width="256" height="34" class="box"/>
+  <text x="70" y="236" class="small">#1043  Billing · Normal</text>
+  <rect x="60" y="254" width="256" height="34" class="box"/>
+  <text x="70" y="276" class="small">#1044  Renewal · Normal</text>
+  <rect x="60" y="294" width="256" height="34" class="box"/>
+  <text x="70" y="316" class="small">#1045  Motor claim · High</text>
+  <text x="60" y="360" class="tiny">Filter: Category ▾   Sort: SLA ▾</text>
+  <text x="60" y="404" class="tiny">10,000 tickets / month (assumed)</text>
+
+  <rect x="342" y="130" width="430" height="295" class="box"/>
+  <text x="354" y="150" class="small" font-weight="700">TICKET #1042</text>
+  <text x="354" y="170" class="small">Category: Claim / Exclusion</text>
+  <text x="354" y="188" class="small">Customer: [REDACTED] · Policy: [REDACTED]</text>
+  <rect x="354" y="202" width="406" height="96" class="box2"/>
+  <text x="366" y="222" class="lbl">"Is a pre-existing condition covered</text>
+  <text x="366" y="242" class="lbl">under the Gold plan?"</text>
+  <text x="366" y="274" class="tiny">⚠ PII redacted before AI call (NFR-05)</text>
+  <text x="354" y="320" class="small">[Open policy PDF]   [Reply]</text>
+  <text x="354" y="370" class="tiny">Ticket view is unchanged; AI panel is embedded.</text>
+  <text x="354" y="402" class="tiny">Existing support console remains usable if AI fails (NFR-09).</text>
+
+  <rect x="786" y="130" width="560" height="295" class="box2"/>
+  <text x="798" y="150" class="small" font-weight="700">AI SUGGESTION   ⓘ Human-in-the-loop</text>
+  <rect x="798" y="162" width="536" height="110" class="box"/>
+  <text x="810" y="182" class="tiny" font-weight="700">DRAFT RESPONSE</text>
+  <text x="810" y="204" class="lbl">Dear Customer, the exclusion for pre-existing</text>
+  <text x="810" y="224" class="lbl">conditions applies as set out in clause 4.2 of</text>
+  <text x="810" y="244" class="lbl">your policy. Please provide the diagnosis date...</text>
+  <rect x="798" y="282" width="230" height="30" class="ok"/>
+  <text x="810" y="302" class="small" font-weight="700">● HIGH CONFIDENCE 0.87</text>
+  <text x="1042" y="302" class="small">Source: Gold Plan Policy v3</text>
+  <text x="798" y="332" class="small">Section 4.2 · p.14 · updated 02 Nov 2026</text>
+  <text x="798" y="354" class="small" fill="#1f3864" text-decoration="underline">Verify source ↗</text>
+  <rect x="798" y="370" width="150" height="34" class="ok"/>
+  <text x="812" y="392" class="small" font-weight="700">✅ Approve</text>
+  <rect x="958" y="370" width="150" height="34" class="warn"/>
+  <text x="978" y="392" class="small" font-weight="700">✏ Edit</text>
+  <rect x="1118" y="370" width="150" height="34" class="bad"/>
+  <text x="1136" y="392" class="small" font-weight="700">❌ Reject</text>
+
+  <!-- ============ FRAME 2 ============ -->
+  <rect x="30" y="470" width="650" height="300" rx="8" class="frame"/>
+  <rect x="30" y="470" width="650" height="34" rx="8" class="hdr"/>
+  <text x="45" y="492" class="white" font-weight="700">FRAME 2 — Low-confidence fallback (FR-01 empty · FR-05)</text>
+  <rect x="48" y="520" width="614" height="46" class="box"/>
+  <text x="60" y="540" class="small">TICKET #1047 · "Does the grace period apply if I paid</text>
+  <text x="60" y="557" class="small">on the 32nd?"</text>
+  <rect x="48" y="578" width="614" height="120" class="warn"/>
+  <text x="62" y="602" class="lbl" font-weight="700">⚠ Confidence too low for an AI suggestion</text>
+  <text x="62" y="624" class="lbl">Manual response required.  Score 0.62 &lt; threshold 0.70</text>
+  <text x="62" y="652" class="small">Suggested search: grace period · late payment · lapse</text>
+  <text x="62" y="680" class="small" fill="#1f3864" text-decoration="underline">[Copy search terms]   [Open policy index]</text>
+  <text x="48" y="720" class="tiny">Ticket → "Manual Review Required" queue  ·  Team Lead alert if fallback &gt; 20% / 24h</text>
+  <text x="48" y="752" class="tiny">Also used for API timeout &gt; 2.0 s (NFR-02).</text>
+
+  <!-- ============ FRAME 3 ============ -->
+  <rect x="700" y="470" width="670" height="300" rx="8" class="frame"/>
+  <rect x="700" y="470" width="670" height="34" rx="8" class="hdr"/>
+  <text x="715" y="492" class="white" font-weight="700">FRAME 3 — Reject flow + audit confirmation (FR-02 / FR-06)</text>
+  <rect x="718" y="520" width="634" height="52" class="box"/>
+  <text x="730" y="540" class="small">🟢 High 0.86  Draft: "Under clause 7.1, cashless claims are..."</text>
+  <text x="730" y="560" class="tiny">Source: Network Hospital Guide · p.8 · Verify source ↗</text>
+  <text x="718" y="596" class="small">You rejected this suggestion.</text>
+  <rect x="718" y="606" width="300" height="32" class="box"/>
+  <text x="730" y="627" class="small">Reason (optional): Wrong clause ▾</text>
+  <rect x="1032" y="606" width="320" height="32" class="box"/>
+  <text x="1044" y="627" class="small">Comment (optional): ______________</text>
+  <rect x="718" y="652" width="180" height="32" class="bad"/>
+  <text x="732" y="673" class="small" font-weight="700">Confirm rejection</text>
+  <rect x="908" y="652" width="120" height="32" class="box"/>
+  <text x="924" y="673" class="small">Undo</text>
+  <rect x="718" y="700" width="634" height="50" class="ok"/>
+  <text x="730" y="720" class="small" font-weight="700">✓ Logged: ticket #1042 · agent A-17 · action=reject</text>
+  <text x="730" y="740" class="tiny">reason=wrong_clause · timestamp=2026-12-04T09:22:41Z</text>
+
+  <!-- ============ FRAME 4 ============ -->
+  <rect x="30" y="790" width="1340" height="390" rx="8" class="frame"/>
+  <rect x="30" y="790" width="1340" height="34" rx="8" class="hdr"/>
+  <text x="45" y="812" class="white" font-weight="700">FRAME 4 — Team Lead dashboard (FR-07 · section 15 KPIs)</text>
+
+  <rect x="48" y="840" width="250" height="90" class="box2"/>
+  <text x="60" y="860" class="small">AI ASSIST RATE</text>
+  <text x="60" y="890" font-size="26" font-weight="700" fill="#1f3864">64.2%</text>
+  <text x="60" y="916" class="tiny">target ≥ 60%</text>
+
+  <rect x="310" y="840" width="250" height="90" class="box2"/>
+  <text x="322" y="860" class="small">OVERRIDE RATE</text>
+  <text x="322" y="890" font-size="26" font-weight="700" fill="#1f3864">18.7%</text>
+  <text x="322" y="916" class="tiny">target ≤ 25%</text>
+
+  <rect x="572" y="840" width="250" height="90" class="box2"/>
+  <text x="584" y="860" class="small">AVG CONFIDENCE</text>
+  <text x="584" y="890" font-size="26" font-weight="700" fill="#1f3864">0.81</text>
+  <text x="584" y="916" class="tiny">High ≥ 0.85 · Medium 0.70–0.84</text>
+
+  <rect x="834" y="840" width="250" height="90" class="box2"/>
+  <text x="846" y="860" class="small">FALLBACK RATE</text>
+  <text x="846" y="890" font-size="26" font-weight="700" fill="#1f3864">11.3%</text>
+  <text x="846" y="916" class="tiny">target ≤ 15%</text>
+
+  <rect x="1096" y="840" width="254" height="90" class="box2"/>
+  <text x="1108" y="860" class="small">COST / RESOLUTION</text>
+  <text x="1108" y="890" font-size="26" font-weight="700" fill="#1f3864">$0.061</text>
+  <text x="1108" y="916" class="tiny">target ≤ $0.08</text>
+
+  <rect x="48" y="948" width="620" height="210" class="box"/>
+  <text x="60" y="970" class="ftitle">Override rate by category</text>
+  <text x="60" y="1000" class="small">Claim / exclusion</text>
+  <rect x="230" y="987" width="220" height="16" fill="#c0553d"/>
+  <text x="460" y="1000" class="small">28%</text>
+  <text x="60" y="1032" class="small">Motor claim</text>
+  <rect x="230" y="1019" width="165" height="16" fill="#d98254"/>
+  <text x="405" y="1032" class="small">21%</text>
+  <text x="60" y="1064" class="small">Billing</text>
+  <rect x="230" y="1051" width="134" height="16" fill="#b8860b"/>
+  <text x="374" y="1064" class="small">17%</text>
+  <text x="60" y="1096" class="small">Renewal</text>
+  <rect x="230" y="1083" width="87" height="16" fill="#2e7d32"/>
+  <text x="327" y="1096" class="small">11%</text>
+  <text x="60" y="1138" class="tiny">First response: 48h baseline → 27.6h (−42.5% vs assumed baseline)</text>
+
+  <rect x="684" y="948" width="666" height="210" class="box"/>
+  <text x="696" y="970" class="ftitle">Guardrails</text>
+  <text x="696" y="1000" class="small">PII leakage incidents</text><text x="1080" y="1000" class="small" fill="#2e7d32">0 ✓</text>
+  <text x="696" y="1028" class="small">Hallucination-tagged rejections</text><text x="1080" y="1028" class="small" fill="#2e7d32">2.1% ✓ (&lt;5%)</text>
+  <text x="696" y="1056" class="small">CSAT change vs baseline</text><text x="1080" y="1056" class="small" fill="#2e7d32">+0.1 ✓</text>
+  <text x="696" y="1084" class="small">Fallback rate, 7-day rolling</text><text x="1080" y="1084" class="small" fill="#2e7d32">11.3% ✓</text>
+  <line x1="696" y1="1100" x2="1330" y2="1100" stroke="#9aa9bd"/>
+  <text x="696" y="1122" class="tiny">Recent audit: 09:22 #1042 reject wrong_clause A-17 · 09:18 #1041 approve A-04</text>
+  <text x="696" y="1142" class="tiny">Access: Team Lead + VP Customer Success · Legal read-only on audit log</text>
+
+  <text x="700" y="1210" text-anchor="middle" class="small">Components: ConfidenceBadge · SourceCitation · ActionButton · MetricCard · GuardrailRow   |   States: loading · ready-high · ready-medium · fallback · timeout · acting · acted · sent</text>
+  <text x="700" y="1232" text-anchor="middle" class="tiny">Greybox specification, not a pixel-perfect mock. Export to Figma_Wireframes.pdf from Figma at publish time.</text>
+</svg>
