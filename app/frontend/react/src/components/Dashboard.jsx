@@ -20,7 +20,7 @@ export default function Dashboard() {
     ['AI assist rate', `${(data.ai_assist_rate * 100).toFixed(1)}%`, 'target ≥ 60%'],
     ['Override rate', `${(data.override_rate * 100).toFixed(1)}%`, 'target ≤ 25%'],
     ['Avg confidence', data.avg_confidence.toFixed(2), 'High ≥ 0.85'],
-    ['Fallback rate', `${(data.fallback_rate * 100).toFixed(1)}%`, 'target ≤ 15%'],
+    ['Fallback rate', `${(data.fallback_rate * 100).toFixed(1)}%`, 'target ≤ 25%'],
     ['Cost / resolution', `$${data.cost_per_resolution.toFixed(5)}`, 'target ≤ $0.08'],
     ['CSAT', `${data.avg_csat.toFixed(2)} / 5`, 'target ≥ 4.3'],
     ['First-response time', `${data.mean_first_response_hours} h`,

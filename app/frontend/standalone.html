@@ -249,7 +249,7 @@ async function loadDashboard() {
       ['AI assist rate', (d.ai_assist_rate*100).toFixed(1)+'%', 'target ≥ 60%'],
       ['Override rate', (d.override_rate*100).toFixed(1)+'%', 'target ≤ 25%'],
       ['Avg confidence', d.avg_confidence.toFixed(2), 'High ≥ 0.85'],
-      ['Fallback rate', (d.fallback_rate*100).toFixed(1)+'%', 'target ≤ 15%'],
+      ['Fallback rate', (d.fallback_rate*100).toFixed(1)+'%', 'target ≤ 25%'],
       ['Cost / resolution', '$'+d.cost_per_resolution.toFixed(5), 'target ≤ $0.08'],
       ['CSAT', d.avg_csat.toFixed(2)+' / 5', 'target ≥ 4.3'],
       ['First-response time', d.mean_first_response_hours+' h', `−${(d.response_time_reduction*100).toFixed(1)}% vs assumed 48 h`],

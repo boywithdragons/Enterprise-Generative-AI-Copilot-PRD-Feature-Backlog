@@ -116,8 +116,7 @@ If `python` opens the Microsoft Store, replace it with `py -3`.
    not enforced as a API-level state machine.
 5. `/api/demo/reset` clears audit rows but not the in-memory ticket status;
    restart the server for a fully fresh UI.
-6. The UI shows a `≤ 15%` fallback target while the backend guardrail uses
-   `≤ 25%`. The backend value is the PRD-aligned one.
+6. The UI fallback-rate target is aligned with the backend guardrail (`≤ 25%`, PRD-aligned).
 7. Audits and tests assume mock mode; run them with `USE_MOCK_LLM=true`.
 
 More diagnostics are in [`Dependency_Fix_Guide.md`](Dependency_Fix_Guide.md).

@@ -50,7 +50,7 @@ change and update the date.
 - The dashboard is seeded; it is not production measurement.
 - Cost uses assumed token pricing.
 - Auth, rate limiting and the API gateway are target design only.
-- The UI shows a `≤ 15%` fallback target while `metrics.py` enforces `≤ 25%`.
+- The UI fallback-rate target is aligned with the backend guardrail (`≤ 25%`, PRD-aligned).
 - Presidio and spaCy were not installed for this run; the regex fallback covers
   all six entity classes. The full optional dependency path is environment-
   dependent and may need Python 3.11/3.12.
